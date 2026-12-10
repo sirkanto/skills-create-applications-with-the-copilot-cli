@@ -1,6 +1,6 @@
 'use strict';
 
-const { calculate } = require('../calculator');
+const { calculate, modulo, power, squareRoot } = require('../calculator');
 
 describe('calculate', () => {
   describe('basic operations', () => {
@@ -27,6 +27,54 @@ describe('calculate', () => {
       expect(calculate(7, '*', 0)).toBe(0);
       expect(calculate(1, '/', 4)).toBe(0.25);
     });
+
+    test.each([
+      [5, '%', 2, 1],
+      [10, '%', 3, 1],
+      [2, '**', 3, 8],
+    ])('calculates %s %s %s as %s', (first, operator, second, result) => {
+      expect(calculate(first, operator, second)).toBe(result);
+    });
+
+    test('calculates a square root as a unary operation', () => {
+      expect(calculate(9, 'sqrt')).toBe(3);
+      expect(calculate(16, 'sqrt')).toBe(4);
+    });
+  });
+
+  describe('modulo', () => {
+    test('returns the remainder of two values', () => {
+      expect(modulo(10, 3)).toBe(1);
+      expect(modulo(5, 2)).toBe(1);
+      expect(modulo(-10, 3)).toBe(-1);
+    });
+
+    test('rejects a zero divisor', () => {
+      expect(() => modulo(10, 0)).toThrow('Cannot calculate modulo by zero.');
+    });
+  });
+
+  describe('power', () => {
+    test('raises a base to an exponent', () => {
+      expect(power(2, 3)).toBe(8);
+      expect(power(2, -2)).toBe(0.25);
+      expect(power(5, 0)).toBe(1);
+    });
+  });
+
+  describe('squareRoot', () => {
+    test('returns the square root of a non-negative number', () => {
+      expect(squareRoot(9)).toBe(3);
+      expect(squareRoot(16)).toBe(4);
+      expect(squareRoot(0)).toBe(0);
+      expect(squareRoot(0.25)).toBe(0.5);
+    });
+
+    test('rejects negative values', () => {
+      expect(() => squareRoot(-1)).toThrow(
+        'Cannot calculate the square root of a negative number.'
+      );
+    });
   });
 
   describe('invalid input', () => {
@@ -52,9 +100,9 @@ describe('calculate', () => {
       expect(() => calculate(1, '/', divisor)).toThrow('Cannot divide by zero.');
     });
 
-    test.each(['%', '**', ''])('rejects unsupported operation %p', (operator) => {
+    test.each(['//', '@', ''])('rejects unsupported operation %p', (operator) => {
       expect(() => calculate(2, operator, 3)).toThrow(
-        'Operation must be one of +, -, *, or /.'
+        'Operation must be one of +, -, *, /, %, **, or sqrt.'
       );
     });
   });
